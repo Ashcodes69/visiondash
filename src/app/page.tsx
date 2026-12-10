@@ -6,6 +6,7 @@ import { VisionFace } from "@/components/layout/VisionFace";
 import { DisplayBox } from "@/components/ui/DisplayBox";
 import { Button } from "@/components/ui/Button";
 import { useVisionSocket } from "@/hooks/useVisionSocket";
+import { useFrameStreamer } from "@/hooks/useFrameStreamer";
 
 export default function HomePage() {
   const {
@@ -18,6 +19,7 @@ export default function HomePage() {
     decodedText,
     errorMessage,
     toggleSession,
+    sendFrame,
     backspaceText,
     clearMorse,
     clearAllText,
@@ -25,6 +27,11 @@ export default function HomePage() {
     simulateBlink,
     simulateCommitLetter,
   } = useVisionSocket();
+
+  const { cameraError } = useFrameStreamer({
+    enabled: connectionStatus === "connected",
+    sendFrame,
+  });
 
   const [copied, setCopied] = useState(false);
 
@@ -34,6 +41,8 @@ export default function HomePage() {
     setCopied(true);
     setTimeout(() => setCopied(false), 1500);
   };
+
+  const activeBannerMessage = cameraError || errorMessage;
 
   return (
     <div className="flex min-h-screen flex-col bg-void text-spectral">
@@ -45,10 +54,10 @@ export default function HomePage() {
       />
 
       <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col items-center justify-between gap-8 px-4 py-8 sm:px-6 sm:py-12">
-        {/* Subtle Connection Notice if Backend isn't running yet */}
-        {errorMessage && (
+        {/* Subtle Connection / Camera Notice */}
+        {activeBannerMessage && (
           <div className="w-full rounded-md border border-border-structural/60 bg-surface/60 px-4 py-2 text-center text-xs text-slate-hud">
-            {errorMessage}
+            {activeBannerMessage}
           </div>
         )}
 
@@ -120,8 +129,14 @@ export default function HomePage() {
 
         {/* Dev Preview Bar (Remove once FastAPI WebSocket is live) */}
         <footer className="flex flex-wrap items-center justify-center gap-2 border-t border-border-dormant/60 pt-4 text-xs text-muted-hud">
-          <span className="mr-1 uppercase tracking-wider">Preview Controls:</span>
-          <Button size="sm" variant="ghost" onClick={() => setIsDetected((v) => !v)}>
+          <span className="mr-1 uppercase tracking-wider">
+            Preview Controls:
+          </span>
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() => setIsDetected((v) => !v)}
+          >
             {isDetected ? "Lose Face" : "Lock Face"}
           </Button>
           <Button size="sm" variant="ghost" onClick={() => simulateBlink(".")}>
@@ -130,7 +145,11 @@ export default function HomePage() {
           <Button size="sm" variant="ghost" onClick={() => simulateBlink("-")}>
             Dash (—)
           </Button>
-          <Button size="sm" variant="ghost" onClick={() => simulateCommitLetter("V")}>
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() => simulateCommitLetter("V")}
+          >
             Commit &ldquo;V&rdquo;
           </Button>
         </footer>
