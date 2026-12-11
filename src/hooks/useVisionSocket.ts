@@ -165,28 +165,6 @@ export function useVisionSocket(wsUrl: string = DEFAULT_WS_URL) {
     sendControl("clear_all");
   }, [sendControl]);
 
-  // Local sandbox simulator (preview mode only, never used on the real path)
-  const simulateBlink = useCallback(
-    (signal: "." | "-") => {
-      setIsDetected(true);
-      setEyesClosed(true);
-      setTimeout(
-        () => {
-          setEyesClosed(false);
-          triggerBlinkPulse();
-          setMorseBuffer((prev) => (prev ? `${prev} ${signal}` : signal));
-        },
-        signal === "." ? 150 : 350,
-      );
-    },
-    [triggerBlinkPulse],
-  );
-
-  const simulateCommitLetter = useCallback((char: string) => {
-    setMorseBuffer("");
-    setDecodedText((prev) => `${prev}${char}`);
-  }, []);
-
   useEffect(() => {
     return () => {
       const ws = socketRef.current;
@@ -210,10 +188,5 @@ export function useVisionSocket(wsUrl: string = DEFAULT_WS_URL) {
     backspaceText,
     clearMorse,
     clearAllText,
-    // Mock helpers for UI testing
-    setIsDetected,
-    setEyesClosed,
-    simulateBlink,
-    simulateCommitLetter,
   };
 }

@@ -23,9 +23,6 @@ export default function HomePage() {
     backspaceText,
     clearMorse,
     clearAllText,
-    setIsDetected,
-    simulateBlink,
-    simulateCommitLetter,
   } = useVisionSocket();
 
   const { cameraError } = useFrameStreamer({
@@ -126,33 +123,6 @@ export default function HomePage() {
             }
           />
         </section>
-
-        {/* Dev Preview Bar (Remove once FastAPI WebSocket is live) */}
-        <footer className="flex flex-wrap items-center justify-center gap-2 border-t border-border-dormant/60 pt-4 text-xs text-muted-hud">
-          <span className="mr-1 uppercase tracking-wider">
-            Preview Controls:
-          </span>
-          <Button
-            size="sm"
-            variant="ghost"
-            onClick={() => setIsDetected((v) => !v)}
-          >
-            {isDetected ? "Lose Face" : "Lock Face"}
-          </Button>
-          <Button size="sm" variant="ghost" onClick={() => simulateBlink(".")}>
-            Dot (•)
-          </Button>
-          <Button size="sm" variant="ghost" onClick={() => simulateBlink("-")}>
-            Dash (—)
-          </Button>
-          <Button
-            size="sm"
-            variant="ghost"
-            onClick={() => simulateCommitLetter("V")}
-          >
-            Commit &ldquo;V&rdquo;
-          </Button>
-        </footer>
       </main>
     </div>
   );
